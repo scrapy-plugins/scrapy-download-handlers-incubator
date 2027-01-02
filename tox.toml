@@ -73,19 +73,19 @@ commands = [
 [env.mypy]
 basepython = "python3.11"
 deps = [
-    "mypy==2.4.1",
+    "mypy==2.5.0",
     "aiodns==4.0.4",
     "aiohttp==3.14.5",
     "curl_cffi==0.18.0",
     "httpcore2==2.18.4",
     "httpx2[http2,socks]==2.18.4",
-    "niquests==3.21.3",
-    "pyOpenSSL==26.4.0",
+    "niquests==3.21.6",
+    "pyOpenSSL==26.5.1",
     "pyreqwest==0.17.0",
     "pytest==9.2.0",
     "Scrapy==2.20.0",
     "Twisted==26.10.0",
-    "wreq==0.13.0",
+    "wreq==0.13.1",
 ]
 commands = [
     ["mypy", { replace = "posargs", default = ["src", "tests"], extend = true }],
