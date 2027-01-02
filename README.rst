@@ -371,6 +371,8 @@ Other limitations:
 
 * ``CONCURRENT_CONNECTIONS_PER_HANDLER`` only limits the connections in use,
   idle connections kept for reuse are not closed to stay within it.
+* Requests with non-ASCII header values fail with ``pyreqwest`` 0.17.0 and
+  newer.
 
 Notable features supported by the library but not implemented:
 

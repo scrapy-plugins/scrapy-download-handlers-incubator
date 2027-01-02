@@ -51,9 +51,9 @@ class TestHttp(PyreqwestDownloadHandlerMixin, TestHttpBase):
     handler_supports_bindaddress_meta = False
     handler_bad_header_handling = "fail"
     handler_supports_idna_rejected_hostnames = False
-    # pyreqwest only takes str header values, sending them as UTF-8, and
-    # cannot read response header values that are not ASCII
-    handler_non_utf8_request_header_handling = "replace"
+    # pyreqwest cannot read header values that are not ASCII and, since 0.17.0,
+    # cannot send them either
+    handler_supports_non_ascii_request_headers = False
     handler_supports_non_ascii_response_headers = False
     handler_limits_idle_connections = False
     handler_request_header_name_case = "title"
@@ -109,7 +109,7 @@ class TestHttps(PyreqwestDownloadHandlerMixin, TestHttpsBase):
     handler_supports_tls_logging = False
     handler_bad_header_handling = "fail"
     handler_supports_idna_rejected_hostnames = False
-    handler_non_utf8_request_header_handling = "replace"
+    handler_supports_non_ascii_request_headers = False
     handler_supports_non_ascii_response_headers = False
     handler_limits_idle_connections = False
     handler_supports_keylogging = False

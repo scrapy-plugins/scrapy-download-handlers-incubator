@@ -81,7 +81,7 @@ deps = [
     "httpx2[http2,socks]==2.17.0",
     "niquests==3.21.3",
     "pyOpenSSL==26.4.0",
-    "pyreqwest==0.16.0",
+    "pyreqwest==0.17.0",
     "pytest==9.2.0",
     "Scrapy==2.20.0",
     "Twisted==26.10.0",
