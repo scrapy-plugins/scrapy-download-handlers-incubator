@@ -289,7 +289,6 @@ async def test_sessions() -> None:
         default = handler._get_session(None)
         assert handler._get_session(proxy) is default
         assert handler._get_session(None, (("X-A", "1"),)) is default
-        assert handler._get_session(None, (), Fingerprint()) is default
         session = handler._get_session(proxy, (("X-A", "1"),))
         assert session is not default
         assert handler._get_session(proxy, (("X-A", "1"),)) is session
@@ -298,12 +297,7 @@ async def test_sessions() -> None:
             is session
         )
         assert handler._get_session(proxy, (("X-A", "2"),)) is not session
-        impersonate_default = handler._get_session(None, (), "chrome")
-        assert impersonate_default is not default
-        assert handler._get_session(proxy, (), "firefox") is impersonate_default
-        impersonate_session = handler._get_session(proxy, (("X-A", "1"),), "chrome")
-        assert impersonate_session not in {default, session, impersonate_default}
-        assert len(handler._sessions) == 5
+        assert len(handler._sessions) == 3
     finally:
         await handler.close()
 

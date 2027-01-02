@@ -103,11 +103,8 @@ class CurlCffiDownloadHandler(_Base):
                 raise NotConfigured(f"Invalid CURL_CFFI_IMPERSONATE value: {e}") from e
         # curl_cffi only takes curl options per session, so we keep a session
         # per set of proxy headers. LRU eviction can be added here if needed.
-        # Requests impersonating a target by name also get separate sessions,
-        # as the browser headers set for them survive curl_easy_reset().
         self._sessions: dict[
-            tuple[tuple[tuple[str, str], ...], bool],
-            curl_cffi.AsyncSession[curl_cffi.Response],
+            tuple[tuple[str, str], ...], curl_cffi.AsyncSession[curl_cffi.Response]
         ] = {}
         self._warned_socks_proxy_headers: bool = False
 
@@ -143,7 +140,6 @@ class CurlCffiDownloadHandler(_Base):
         self,
         proxy_url: str | None,
         proxy_headers: tuple[tuple[str, str], ...] = (),
-        impersonate: str | curl_cffi.Fingerprint | None = None,
     ) -> curl_cffi.AsyncSession[curl_cffi.Response]:
         if not proxy_url:
             proxy_headers = ()
@@ -155,9 +151,9 @@ class CurlCffiDownloadHandler(_Base):
                 )
                 self._warned_socks_proxy_headers = True
             proxy_headers = ()
-        key = (proxy_headers, isinstance(impersonate, str))
-        if (session := self._sessions.get(key)) is None:
-            session = self._sessions[key] = self._make_session(proxy_headers)
+        if (session := self._sessions.get(proxy_headers)) is None:
+            session = self._make_session(proxy_headers)
+            self._sessions[proxy_headers] = session
         return session
 
     @staticmethod
@@ -177,7 +173,7 @@ class CurlCffiDownloadHandler(_Base):
         if (meta_impersonate := request.meta.get("curl_cffi_impersonate")) is not None:
             impersonate = _parse_impersonate(meta_impersonate)
         proxy = self._extract_proxy_url_with_creds(request)
-        session = self._get_session(proxy, get_proxy_headers(request), impersonate)
+        session = self._get_session(proxy, get_proxy_headers(request))
         headers = curl_cffi.Headers(
             self._utf8_request_headers(request), encoding="utf-8"
         )
