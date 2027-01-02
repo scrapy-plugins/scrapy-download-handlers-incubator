@@ -4,6 +4,7 @@ import ipaddress
 import logging
 import ssl
 from contextlib import asynccontextmanager
+from importlib.util import find_spec
 from socket import gaierror
 from typing import TYPE_CHECKING, ClassVar, TypeAlias
 
@@ -46,7 +47,9 @@ try:
 except ImportError:  # pragma: no cover
     httpx = None  # type: ignore[assignment]
 else:
-    # a small hack to avoid importing these optional extras unconditionally
+    HAS_SOCKS = find_spec("socksio") is not None
+
+    # a small hack to avoid importing this optional extra unconditionally
 
     DOWNLOAD_FAILED_EXCEPTIONS: tuple[type[BaseException], ...] = (
         httpx.RequestError,
@@ -58,14 +61,6 @@ else:
 
         HAS_HTTP2 = True
         DOWNLOAD_FAILED_EXCEPTIONS += (h2.exceptions.InvalidBodyLengthError,)
-    except ImportError:  # pragma: no cover
-        pass
-
-    try:
-        import socksio.exceptions
-
-        HAS_SOCKS = True
-        DOWNLOAD_FAILED_EXCEPTIONS += (socksio.exceptions.ProtocolError,)
     except ImportError:  # pragma: no cover
         pass
 

@@ -1958,8 +1958,10 @@ class TestHttpProxyBase(ABC):
             yield proxy
 
     @asynccontextmanager
-    async def get_dh(self) -> AsyncGenerator[DownloadHandlerProtocol]:
-        crawler = get_crawler(DefaultSpider)
+    async def get_dh(
+        self, settings_dict: dict[str, Any] | None = None
+    ) -> AsyncGenerator[DownloadHandlerProtocol]:
+        crawler = get_crawler(DefaultSpider, settings_dict)
         crawler.spider = crawler._create_spider()
         dh = build_from_crawler(self.download_handler_cls, crawler)
         try:
@@ -1978,6 +1980,23 @@ class TestHttpProxyBase(ABC):
         assert response.status == 200
         assert response.url == request.url
         assert response.body == b"http://example.com/"
+
+    @pytest.mark.skipif(
+        sys.platform == "darwin",
+        reason="127.0.0.2 is not available on macOS by default",
+    )
+    @coroutine_test
+    async def test_download_with_proxy_bind_address(
+        self, proxy_mockserver: ProxyEchoMockServer
+    ) -> None:
+        http_proxy = proxy_mockserver.url("", is_secure=self.is_secure)
+        request = Request("http://example.com", meta={"proxy": http_proxy})
+        async with self.get_dh(
+            {"DOWNLOAD_BIND_ADDRESS": "127.0.0.2"}
+        ) as download_handler:
+            response = await download_handler.download_request(request)
+        assert response.body == b"http://example.com/"
+        assert response.headers["X-Client-IP"] == b"127.0.0.2"
 
     @coroutine_test
     async def test_download_without_proxy(
@@ -2075,8 +2094,6 @@ PROXY_KINDS = ["http", "https", "socks5"]
 
 class TestMitmProxyBase(ABC):
     handler_supports_socks: bool = False
-    # whether the handler supports proxying to an IPv6 literal destination
-    handler_supports_ipv6_destination: bool = True
     # address the proxy listens on, read by the proxy_server fixture
     proxy_host: str = "127.0.0.1"
     # whether the handler supports HTTPS proxies with HTTPS destinations
@@ -2261,8 +2278,6 @@ class TestMitmProxyBase(ABC):
         For an HTTPS destination this needs the CONNECT authority to bracket the
         address, otherwise the proxy sees a malformed ``CONNECT ::1:port``.
         """
-        if not self.handler_supports_ipv6_destination:
-            pytest.skip("IPv6 literal destinations are not supported behind a proxy")
         self._maybe_skip(proxy_server, https_dest)
         crawler = get_crawler(SingleRequestSpider, self.settings_dict)
         with caplog.at_level(logging.DEBUG):
