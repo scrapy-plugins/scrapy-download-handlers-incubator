@@ -27,7 +27,7 @@ deps = [
         "Scrapy==2.20.0",
         "aiodns==3.3.0",
         "aiohttp==3.13.3",
-        "curl_cffi==0.17.1",
+        "curl_cffi==0.18.0",
         "httpx2[http2,socks]==2.3.0",
         "niquests[socks]==3.21.3",
         # aiodns < 4 needs pycares < 5

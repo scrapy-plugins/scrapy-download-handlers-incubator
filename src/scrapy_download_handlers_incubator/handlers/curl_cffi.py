@@ -63,14 +63,10 @@ class CurlCffiDownloadHandler(_Base):
 
     def __init__(self, crawler: Crawler):
         super().__init__(crawler)
-        verify_certificates: bool = crawler.settings.getbool(
+        self._verify_certificates: bool = crawler.settings.getbool(
             "DOWNLOAD_VERIFY_CERTIFICATES"
         )
         curl_options: dict[curl_cffi.CurlOpt, object] = {}
-        if not verify_certificates:
-            # disable proxy cert verification for test simplification and to match other handlers
-            curl_options[curl_cffi.CurlOpt.PROXY_SSL_VERIFYPEER] = 0
-            curl_options[curl_cffi.CurlOpt.PROXY_SSL_VERIFYHOST] = 0
         tls_min, tls_max = _get_tls_version_limits(
             crawler.settings, _TLS_VERSION_MAP.__getitem__
         )
@@ -90,7 +86,6 @@ class CurlCffiDownloadHandler(_Base):
             )
         else:
             curl_options[curl_cffi.CurlOpt.FORBID_REUSE] = 1
-        self._verify_certificates: bool = verify_certificates
         self._curl_options: dict[curl_cffi.CurlOpt, object] = curl_options
         self._max_clients: int = crawler.settings.getint("CONCURRENT_REQUESTS")
         # https://curl-cffi.readthedocs.io/en/latest/advanced.html#selecting-http-version
@@ -131,6 +126,7 @@ class CurlCffiDownloadHandler(_Base):
             discard_cookies=True,
             trust_env=False,
             verify=self._verify_certificates,
+            proxy_verify=self._verify_certificates,
             default_headers=False,
             # hard limit on simultaneous requests
             max_clients=self._max_clients,
