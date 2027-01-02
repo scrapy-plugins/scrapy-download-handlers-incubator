@@ -1,6 +1,6 @@
 repos:
 - repo: https://github.com/astral-sh/ruff-pre-commit
-  rev: v0.17.4
+  rev: v0.17.8
   hooks:
     - id: ruff-check
       args: [ --fix ]
@@ -15,11 +15,11 @@ repos:
   hooks:
     - id: actionlint
 - repo: https://github.com/sphinx-contrib/sphinx-lint
-  rev: v1.0.2
+  rev: v1.1.0
   hooks:
     - id: sphinx-lint
 - repo: https://github.com/zizmorcore/zizmor-pre-commit
-  rev: v1.32.0
+  rev: v1.33.0
   hooks:
     - id: zizmor
       args: [--no-progress, --fix]
