@@ -2,7 +2,7 @@
 Changelog
 =========
 
-0.8.0 (unreleased)
+0.8.0 (2027-01-02)
 ------------------
 
 * Dropped support for Scrapy 2.19.x.
