@@ -2,6 +2,29 @@
 Changelog
 =========
 
+0.8.0 (unreleased)
+------------------
+
+* Dropped support for Scrapy 2.19.x.
+* Bumped the minimum supported ``curl_cffi`` version to 0.18.0.
+* Bumped the minimum supported ``httpx2`` version to 2.18.4.
+* Bumped the minimum supported ``niquests`` version to 3.21.3 and added an
+  explicit ``urllib3-future >= 2.25.906`` requirement to the ``niquests``
+  extra.
+* Added support for the ``CONNECTION_KEEPALIVE_TIMEOUT`` setting to all
+  handlers (``NiquestsDownloadHandler`` only supports the value of ``0``).
+* Added support for the ``CONCURRENT_CONNECTIONS_PER_HANDLER`` setting to
+  ``CurlCffiDownloadHandler``.
+* Fixed connections not being reused in ``NiquestsDownloadHandler`` when
+  ``CONCURRENT_CONNECTIONS_PER_HANDLER`` is set to ``0``.
+* ``WreqDownloadHandler`` now keeps the case of request header names when
+  sending HTTP/1.1 requests without emulation.
+* ``PyreqwestDownloadHandler`` now raises ``DownloadTimeoutError`` for all
+  request timeout types.
+* Documented that requests with non-ASCII header values fail with
+  ``pyreqwest`` 0.17.0 and newer.
+* CI improvements.
+
 0.7.1 (2026-11-07)
 ------------------
 
