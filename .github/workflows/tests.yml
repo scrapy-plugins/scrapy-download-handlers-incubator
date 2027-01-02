@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         tox:
         - {python: "3.11", toxenv: py-all}
         - {python: "3.15", toxenv: py-all}
@@ -31,6 +31,7 @@ jobs:
         - {python: "3.11", toxenv: py-pinned-noreactor}
         - {python: "3.15", toxenv: py-all-noreactor}
         include:
+        - {os: macos-latest, tox: {python: "3.15", toxenv: py-all}}
         - {os: ubuntu-latest, tox: {python: "3.15", toxenv: py-aiohttp}}
         - {os: ubuntu-latest, tox: {python: "3.15", toxenv: py-curlcffi}}
         - {os: ubuntu-latest, tox: {python: "3.15", toxenv: py-httpx}}
