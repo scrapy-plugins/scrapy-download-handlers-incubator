@@ -39,7 +39,7 @@ curl-cffi = [
     "curl_cffi>=0.18.0",
 ]
 httpx = [
-    "httpx2[http2,socks]>=2.3.0",
+    "httpx2[http2,socks]>=2.18.4",
 ]
 niquests = [
     "niquests[socks]>=3.21.3",

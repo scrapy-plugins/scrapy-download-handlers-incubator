@@ -262,6 +262,8 @@ Other limitations:
 * The handler creates a separate connection pool for each proxy URL (due to
   limitations of ``httpx2``) which may lead to higher resource usage when
   using proxy rotation.
+* ``DOWNLOAD_BIND_ADDRESS`` is ignored when using SOCKS proxies (due to
+  limitations of ``httpx2``).
 
 Notable features supported by the library but not implemented:
 

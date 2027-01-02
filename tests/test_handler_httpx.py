@@ -10,11 +10,7 @@ from scrapy.utils.misc import build_from_crawler
 from scrapy.utils.test import get_crawler
 
 from scrapy_download_handlers_incubator import HttpxDownloadHandler
-from scrapy_download_handlers_incubator.handlers.httpx import (  # type: ignore[attr-defined]
-    HAS_HTTP2,
-    HAS_SOCKS,
-    httpx,
-)
+from scrapy_download_handlers_incubator.handlers.httpx import HAS_HTTP2, HAS_SOCKS
 from tests.test_handlers_base import (
     TestHttpBase,
     TestHttpProxyBase,
@@ -30,7 +26,6 @@ from tests.test_handlers_base import (
     TestRealWebsiteBase,
     TestSimpleHttpsBase,
 )
-from tests.utils import IDNA_REJECTED_HOSTNAMES
 from tests.utils.decorators import coroutine_test
 
 if TYPE_CHECKING:
@@ -44,18 +39,6 @@ if TYPE_CHECKING:
 
 if find_spec("httpx2") is None:
     pytest.skip("httpx2 is not installed", allow_module_level=True)
-
-# httpx2 < 2.4.0 reads URL.host through idna.decode() without display=True when
-# building the Host header, which raises for punycode labels that IDNA 2008
-# rejects. https://github.com/pydantic/httpx2/pull/1018
-# This check can be dropped once the httpx2 requirement is bumped to >= 2.4.0.
-try:
-    for _hostname in IDNA_REJECTED_HOSTNAMES:
-        _ = httpx.URL(f"http://{_hostname}").host
-except Exception:  # noqa: BLE001
-    HTTPX_SUPPORTS_IDNA_REJECTED_HOSTNAMES = False
-else:
-    HTTPX_SUPPORTS_IDNA_REJECTED_HOSTNAMES = True
 
 
 class HttpxDownloadHandlerMixin:
@@ -76,7 +59,6 @@ class HttpxDownloadHandlerMixin:
 class TestHttp(HttpxDownloadHandlerMixin, TestHttpBase):
     handler_supports_bindaddress_meta = False
     handler_bad_header_handling = "fail"
-    handler_supports_idna_rejected_hostnames = HTTPX_SUPPORTS_IDNA_REJECTED_HOSTNAMES
 
     @pytest.mark.skipif(
         sys.platform == "darwin",
@@ -99,7 +81,6 @@ class TestHttp(HttpxDownloadHandlerMixin, TestHttpBase):
 class TestHttps(HttpxDownloadHandlerMixin, TestHttpsBase):
     handler_supports_bindaddress_meta = False
     handler_bad_header_handling = "fail"
-    handler_supports_idna_rejected_hostnames = HTTPX_SUPPORTS_IDNA_REJECTED_HOSTNAMES
     tls_log_message = "SSL connection to 127.0.0.1 using protocol TLSv1.3, cipher"
 
 
@@ -183,10 +164,6 @@ class TestHttpsProxy(TestHttpProxy):
 
 class TestMitmProxy(HttpxDownloadHandlerMixin, TestMitmProxyBase):
     handler_supports_socks = HAS_SOCKS
-    # httpx sends an unbracketed IPv6 authority to the proxy, so the proxy
-    # answers 400; reproducible with httpx alone, without Scrapy involved.
-    # https://github.com/pydantic/httpx2/pull/1091
-    handler_supports_ipv6_destination = False
 
 
 @pytest.mark.requires_internet
