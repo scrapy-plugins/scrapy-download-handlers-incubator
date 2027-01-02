@@ -39,7 +39,7 @@ HAS_SOCKS = False
 try:
     import niquests.adapters
     import niquests.exceptions
-    import urllib3.exceptions
+    from niquests.packages import urllib3
 except ImportError:
     niquests = None  # type: ignore[assignment]
 else:
