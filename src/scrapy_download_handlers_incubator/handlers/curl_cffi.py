@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import asyncio
-import contextlib
 import ipaddress
 import logging
 import math
@@ -140,11 +138,8 @@ class CurlCffiDownloadHandler(_Base):
             curl_options=curl_options,
         )
         if self._pool_size_total:
-            # Low-level dance because of https://github.com/lexiforest/curl_cffi/issues/901
-            curl_cffi.lib.curl_multi_setopt(
-                session.acurl._curlm,
-                curl_cffi.CurlMOpt.MAX_TOTAL_CONNECTIONS,
-                curl_cffi.ffi.cast("void *", self._pool_size_total),
+            session.acurl.setopt(  # type: ignore[no-untyped-call]
+                curl_cffi.CurlMOpt.MAX_TOTAL_CONNECTIONS, self._pool_size_total
             )
         return session
 
@@ -232,18 +227,7 @@ class CurlCffiDownloadHandler(_Base):
             raise DownloadFailedError(str(e)) from e
         finally:
             if response is not None:
-                # work around hanging in e.g. test_download_with_content_length()
-                task = response.astream_task
-                if (
-                    task is not None
-                    and isinstance(task, asyncio.Task)
-                    and not task.done()
-                ):
-                    task.cancel()
-                    with contextlib.suppress(asyncio.CancelledError):
-                        await task
-                else:
-                    await response.aclose()  # type: ignore[no-untyped-call]
+                await response.aclose()  # type: ignore[no-untyped-call]
 
     @staticmethod
     def _extract_headers(response: curl_cffi.Response) -> Headers:

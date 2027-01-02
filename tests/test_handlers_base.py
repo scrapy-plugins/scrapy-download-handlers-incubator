@@ -98,6 +98,8 @@ class TestHttpBase(ABC):
     # whether the handler can request hostnames that the idna package rejects
     # (see IDNA_REJECTED_HOSTNAMES)
     handler_supports_idna_rejected_hostnames: bool = True
+    # whether the handler can send request header values that are not ASCII
+    handler_supports_non_ascii_request_headers: bool = True
     # What the handler does with a request header value that is not valid
     # UTF-8:
     # "send": the value is sent as it is;
@@ -333,6 +335,8 @@ class TestHttpBase(ABC):
     async def test_request_header_utf8(
         self, mockserver: MockServer, value: str
     ) -> None:
+        if not self.handler_supports_non_ascii_request_headers:
+            pytest.skip("The handler cannot send non-ASCII request header values.")
         request = Request(
             mockserver.url("/echo", is_secure=self.is_secure),
             headers={"X-Custom-Header": value},
@@ -347,6 +351,8 @@ class TestHttpBase(ABC):
     async def test_request_header_non_utf8(
         self, caplog: pytest.LogCaptureFixture, mockserver: MockServer
     ) -> None:
+        if not self.handler_supports_non_ascii_request_headers:
+            pytest.skip("The handler cannot send non-ASCII request header values.")
         request = Request(
             mockserver.url("/echo", is_secure=self.is_secure),
             headers={"X-Custom-Header": b"caf\xe9"},

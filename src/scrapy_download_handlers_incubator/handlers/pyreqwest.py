@@ -126,10 +126,7 @@ class PyreqwestDownloadHandler(_Base):
         try:
             async with rb.build_streamed() as response:
                 yield response
-        except (
-            pyreqwest.exceptions.ConnectTimeoutError,
-            pyreqwest.exceptions.ReadTimeoutError,
-        ) as e:
+        except pyreqwest.exceptions.RequestTimeoutError as e:
             raise DownloadTimeoutError(
                 f"Getting {request.url} took longer than {timeout} seconds."
             ) from e
